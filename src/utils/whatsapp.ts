@@ -1,8 +1,17 @@
 import type { LeadAnswers } from '../types/lead'
 
 const PHONE_DIGITS_MINIMUM = 10
+type LeadMessageAnswers = Omit<LeadAnswers, 'downPaymentInterest' | 'downPayment'>
+  & Partial<Pick<LeadAnswers, 'downPaymentInterest' | 'downPayment'>>
 
-export function buildLeadMessage(answers: LeadAnswers, consultant = 'Thaysom'): string {
+export function buildLeadMessage(answers: LeadMessageAnswers, consultant = 'Thaysom'): string {
+  const downPaymentDetails = answers.downPaymentInterest === 'Sim'
+    ? [
+      'Interesse em dar entrada ou ofertar lance: Sim',
+      `Valor disponível: R$ ${answers.downPayment?.trim() || 'Não informado'}`,
+    ]
+    : [`Interesse em dar entrada ou ofertar lance: ${answers.downPaymentInterest || 'Ainda não informado'}`]
+
   return [
     `Olá, ${consultant}! Vim pelo site da TH Consórcio e gostaria de conversar sobre minha próxima motocicleta.`,
     '',
@@ -15,6 +24,8 @@ export function buildLeadMessage(answers: LeadAnswers, consultant = 'Thaysom'): 
     `Orçamento mensal estimado: ${answers.budget}`,
     '',
     `Modelo de interesse: ${answers.model.trim() || 'Ainda não defini'}`,
+    '',
+    ...downPaymentDetails,
     '',
     'Gostaria de conhecer as possibilidades e entender como funciona.',
   ].join('\n')

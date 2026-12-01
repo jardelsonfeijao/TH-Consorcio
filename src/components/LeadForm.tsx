@@ -23,7 +23,11 @@ export function LeadForm() {
   const progress = review ? 100 : Math.round(((step + 1) / (steps.length + 1)) * 100)
 
   function update(field: LeadField, value: string) {
-    setAnswers((previous) => ({ ...previous, [field]: value }))
+    setAnswers((previous) => {
+      const nextAnswers = { ...previous, [field]: value }
+      if (field === 'downPaymentInterest' && value !== 'Sim') nextAnswers.downPayment = ''
+      return nextAnswers
+    })
     setError('')
   }
 
@@ -34,6 +38,20 @@ export function LeadForm() {
       if (message) {
         setError(message)
         return
+      }
+      if (field === 'model') {
+        const interestError = validateLeadField('downPaymentInterest', answers.downPaymentInterest)
+        if (interestError) {
+          setError('Informe se você tem interesse em dar entrada ou ofertar um lance.')
+          return
+        }
+        if (answers.downPaymentInterest === 'Sim') {
+          const downPaymentError = validateLeadField('downPayment', answers.downPayment)
+          if (downPaymentError) {
+            setError(downPaymentError)
+            return
+          }
+        }
       }
     }
     setError('')
@@ -71,11 +89,17 @@ export function LeadForm() {
           <h3>Revise seus dados antes de conversar.</h3>
           <p className="review-intro">Você poderá ajustar qualquer resposta antes de abrir o WhatsApp.</p>
           <dl className="review-list">
-            {(Object.keys(leadLabels) as LeadField[]).map((field) => (
+            {(Object.keys(leadLabels) as LeadField[])
+              .filter((field) => field !== 'downPayment' || answers.downPaymentInterest === 'Sim')
+              .map((field) => (
               <div className="review-row" key={field}>
                 <dt>{leadLabels[field]}</dt>
-                <dd>{answers[field].trim() || (field === 'model' ? 'Ainda não defini' : '—')}</dd>
-                <button type="button" className="edit-answer" onClick={() => setStep(steps.findIndex((item) => item.field === field))} aria-label={`Editar ${leadLabels[field]}`}>
+                <dd>{field === 'downPaymentInterest'
+                  ? answers.downPaymentInterest || 'Ainda não informado'
+                  : field === 'downPayment'
+                    ? `R$ ${answers.downPayment}`
+                    : answers[field].trim() || (field === 'model' ? 'Ainda não defini' : '—')}</dd>
+                <button type="button" className="edit-answer" onClick={() => setStep(steps.findIndex((item) => item.field === (field === 'downPaymentInterest' || field === 'downPayment' ? 'model' : field)))} aria-label={`Editar ${leadLabels[field]}`}>
                   Editar
                 </button>
               </div>
@@ -111,11 +135,49 @@ export function LeadForm() {
               ))}
             </div>
           ) : current.field === 'model' ? (
-            <div className="field-wrap">
-              <label htmlFor="lead-model">Modelo que você tem em mente <span>(opcional)</span></label>
-              <input id="lead-model" type="text" placeholder="Ex.: Pop, CG Fan, Bros, CB ou outro" value={answers.model} onChange={(event) => update('model', event.target.value)} />
-              <p className="field-hint">Ainda está pesquisando? Tudo bem deixar em branco.</p>
-            </div>
+            <>
+              <div className="field-wrap">
+                <label htmlFor="lead-model">Modelo que você tem em mente <span>(opcional)</span></label>
+                <input id="lead-model" type="text" placeholder="Ex.: Pop, CG Fan, Bros, CB ou outro" value={answers.model} onChange={(event) => update('model', event.target.value)} />
+                <p className="field-hint">Ainda está pesquisando? Tudo bem deixar em branco.</p>
+              </div>
+              <div className="entry-interest">
+                <label>Tem interesse em dar entrada ou ofertar um lance?</label>
+                <div className="option-list" role="group" aria-label="Interesse em dar entrada ou ofertar um lance" aria-describedby={error && !answers.downPaymentInterest ? 'down-payment-error' : undefined}>
+                  {['Sim', 'Não'].map((option) => (
+                    <button
+                      className={`option-button${answers.downPaymentInterest === option ? ' is-selected' : ''}`}
+                      type="button"
+                      aria-pressed={answers.downPaymentInterest === option}
+                      key={option}
+                      onClick={() => update('downPaymentInterest', option)}
+                    >
+                      <span>{option}</span>
+                      <span className="option-indicator" aria-hidden="true">{answers.downPaymentInterest === option ? <Check size={15} /> : <ChevronRight size={16} />}</span>
+                    </button>
+                  ))}
+                </div>
+                {answers.downPaymentInterest === 'Sim' && (
+                  <div className="field-wrap down-payment-field">
+                    <label htmlFor="lead-down-payment">Quanto você tem disponível?</label>
+                    <div className="currency-input">
+                      <span aria-hidden="true">R$</span>
+                      <input
+                        id="lead-down-payment"
+                        type="text"
+                        inputMode="decimal"
+                        placeholder="Ex.: 5.000,00"
+                        value={answers.downPayment}
+                        onChange={(event) => update('downPayment', event.target.value)}
+                        aria-describedby={error ? 'down-payment-error' : 'down-payment-hint'}
+                        aria-invalid={Boolean(error)}
+                      />
+                    </div>
+                    <p className="field-hint" id="down-payment-hint">Informe um valor aproximado. A oferta e a contemplação dependem das regras do grupo.</p>
+                  </div>
+                )}
+              </div>
+            </>
           ) : (
             <div className="field-wrap">
               <label htmlFor="lead-name">Seu nome</label>
@@ -124,7 +186,7 @@ export function LeadForm() {
           )}
 
           {current.field === 'budget' && <p className="budget-disclaimer">Esse valor é só uma referência de orçamento informada por você. Não representa uma parcela ou oferta disponível.</p>}
-          {error && <p className="field-error" id={current.field === 'name' ? 'name-error' : undefined} role="alert">{error}</p>}
+          {error && <p className="field-error" id={current.field === 'name' ? 'name-error' : current.field === 'model' ? 'down-payment-error' : undefined} role="alert">{error}</p>}
 
           <div className="form-actions">
             {step > 0 ? <button className="button button-quiet" type="button" onClick={back}><ArrowLeft size={17} /> Voltar</button> : <span />}

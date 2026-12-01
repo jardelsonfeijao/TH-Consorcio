@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import {
   ArrowDown, ArrowRight, ArrowUpRight, Bike, Camera, Check, CircleHelp,
-  Mail, MessageCircle, MoveUpRight, ShieldCheck, Sparkles, WalletCards,
+  Mail, MessageCircle, ShieldCheck, Sparkles, WalletCards,
 } from 'lucide-react'
 import { Header, BrandMark } from './components/Header'
 import { LeadForm } from './components/LeadForm'
-import { articles, faqItems, motorcycleCategories } from './data/content'
+import { MotorcycleCarousel } from './components/MotorcycleCarousel'
+import { articles, faqItems } from './data/content'
 import { instagramUrl, site } from './config/site'
 import { createWhatsAppUrl } from './utils/whatsapp'
 
@@ -80,26 +81,7 @@ export default function App() {
               <div><span className="eyebrow">PARA CADA RITMO, UM CAMINHO</span><h2>O que combina<br /><em>com a sua rotina?</em></h2></div>
               <p>De modelos urbanos a categorias intermediárias e superiores, o ponto de partida é entender como você quer usar sua próxima moto.</p>
             </div>
-            <div className="category-showcase">
-              <div className="category-art" aria-hidden="true">
-                <div className="art-orbit orbit-one" /><div className="art-orbit orbit-two" />
-                <div className="art-bike-mark"><Bike size={108} strokeWidth={0.8} /></div>
-                <span className="art-word art-word-one">CIDADE</span><span className="art-word art-word-two">CAMINHO</span>
-                <span className="art-small-label">A SUA PRÓXIMA<br />POSSIBILIDADE</span>
-                <span className="art-stamp">TH <b>01</b></span>
-              </div>
-              <div className="category-list">
-                {motorcycleCategories.map((category) => (
-                  <article className="category-row" key={category.number}>
-                    <span className="category-number">{category.number}</span>
-                    <div className="category-main"><h3>{category.name}</h3><span>{category.reference}</span></div>
-                    <p>{category.note}</p>
-                    <MoveUpRight size={17} aria-hidden="true" />
-                  </article>
-                ))}
-                <p className="category-disclaimer">Pop, CG Fan, Bros e CB são referências ilustrativas. A TH Consórcio é uma consultoria independente; não representa fabricantes ou administradoras.</p>
-              </div>
-            </div>
+            <MotorcycleCarousel />
           </div>
         </section>
 
@@ -145,19 +127,21 @@ export default function App() {
         </section>
 
         <section className="about-section" id="sobre">
-          <div className="about-visual">
-            <div className="portrait-placeholder" aria-label="Espaço reservado para uma fotografia oficial de Thaysom">
-              <img src="../images/hero-mobility.png" alt="Thaysom" />
+          <div className="about-inner">
+            <div className="about-visual">
+              <div className="portrait-placeholder" aria-label="Espaço reservado para uma fotografia oficial de Thaysom">
+                <img src="../images/thhonda.jpeg" alt="Thaysom" />
+              </div>
+              <div className="about-index"><span>TH</span><span>CONSULTORIA INDEPENDENTE</span></div>
             </div>
-            <div className="about-index"><span>TH</span><span>CONSULTORIA INDEPENDENTE</span></div>
-          </div>
-          <div className="about-copy">
-            <span className="eyebrow">QUEM VAI CONVERSAR COM VOCÊ</span>
-            <h2>Por trás de cada conquista,<br /><em>uma boa orientação.</em></h2>
-            <p className="about-lead">Oi, eu sou o Thaysom.</p>
-            <p>Meu papel é ouvir o que você procura, explicar os pontos que merecem atenção e ajudar você a organizar as perguntas antes de qualquer decisão.</p>
-            <p>A TH Consórcio é uma consultoria independente. A conversa começa pelo seu objetivo e segue com transparência, sem promessas de contemplação ou condições que ainda não foram confirmadas.</p>
-            {whatsappUrl ? <a className="button button-dark" href={whatsappUrl} target="_blank" rel="noreferrer">Fale com Thaysom <MessageCircle size={17} /></a> : <a className="text-link" href="#conversa">Comece contando o que procura <ArrowRight size={17} /></a>}
+            <div className="about-copy">
+              <span className="eyebrow">QUEM VAI CONVERSAR COM VOCÊ</span>
+              <h2>Por trás de cada conquista,<br /><em>uma boa orientação.</em></h2>
+              <p className="about-lead">Oi, eu sou o Thaysom.</p>
+              <p>Meu papel é ouvir o que você procura, explicar os pontos que merecem atenção e ajudar você a organizar as perguntas antes de qualquer decisão.</p>
+              <p>A TH Consórcio é uma consultoria independente. A conversa começa pelo seu objetivo e segue com transparência, sem promessas de contemplação ou condições que ainda não foram confirmadas.</p>
+              {whatsappUrl ? <a className="button button-dark" href={whatsappUrl} target="_blank" rel="noreferrer">Fale com Thaysom <MessageCircle size={17} /></a> : <a className="text-link" href="#conversa">Comece contando o que procura <ArrowRight size={17} /></a>}
+            </div>
           </div>
         </section>
 
